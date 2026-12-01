@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Willis17-wq | Web Dev Projects</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .card {
+      background: #1e293b;
+      max-width: 520px;
+      width: 100%;
+      padding: 32px;
+      border-radius: 14px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+    }
+    h1 { font-size: 1.5rem; margin-bottom: 6px; }
+    p { color: #94a3b8; font-size: 0.95rem; margin-bottom: 24px; }
+    .links { display: flex; flex-direction: column; gap: 12px; }
+    a.item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 18px;
+      background: #334155;
+      color: #38bdf8;
+      text-decoration: none;
+      border-radius: 8px;
+      font-weight: 600;
+      transition: background 0.2s, transform 0.2s;
+    }
+    a.item:hover {
+      background: #475569;
+      transform: translateY(-2px);
+    }
+    .path {
+      display: block;
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      font-weight: 400;
+      margin-top: 2px;
+    }
+    .status { color: #94a3b8; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Willis17-wq Projects</h1>
+    <p>All live HTML files in this repository:</p>
+    <div id="links" class="links">
+      <div class="status">Loading files from repository...</div>
+    </div>
+  </div>
+
+  <script>
+    const owner = "Willis17-wq";
+    const repo = "webdevt";
+    const branch = "main";
+    const container = document.getElementById("links");
+
+    fetch(`https://api.github.com/repos/${owner}/${repo}/git/trees/${branch}?recursive=1`)
+      .then(res => res.json())
+      .then(data => {
+        const htmlFiles = (data.tree || []).filter(item =>
+          item.type === "blob" &&
+          item.path.toLowerCase().endsWith(".html") &&
+          item.path.toLowerCase() !== "index.html"
+        );
+
+        if (!htmlFiles.length) {
+          container.innerHTML = `<div class="status">No other HTML files found in the repository.</div>`;
+          return;
+        }
+
+        container.innerHTML = htmlFiles.map(file => {
+          const encodedHref = "./" + file.path.split("/").map(encodeURIComponent).join("/");
+          const folderName = file.path.includes("/") ? file.path.split("/")[0] : file.path;
+          return `
+            <a class="item" href="${encodedHref}">
+              <div>
+                <span>${folderName}</span>
+                <span class="path">${file.path}</span>
+              </div>
+              <span>&rarr;</span>
+            </a>
+          `;
+        }).join("");
+      })
+      .catch(() => {
+        container.innerHTML = `
+          <a class="item" href="./CV/"><span>CV</span><span>&rarr;</span></a>
+          <a class="item" href="./Calculator/"><span>Calculator</span><span>&rarr;</span></a>
+          <a class="item" href="./registeration%20form/"><span>Registration Form</span><span>&rarr;</span></a>
+        `;
+      });
+  </script>
+</body>
+</html>
